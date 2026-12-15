@@ -1,0 +1,49 @@
+name: Isolated slice check
+on:
+  pull_request:
+    types: [opened]
+    branches: [validation-base]
+  push:
+    branches: [validation-base]
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: >-
+      github.repository_id == '1497463071' &&
+      github.actor == 'jha0313' &&
+      ((github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.id == 1497463071 &&
+      github.head_ref == 'validation-corrected' &&
+      github.base_ref == 'validation-base') ||
+      (github.event_name == 'push' && github.ref == 'refs/heads/validation-base'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify public blobs and run the slice regression
+        env:
+          CHECK_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -eu
+          python3 -I -S -B - <<'PYTHON'
+          import hashlib, os, pathlib, re, sys, urllib.request, unittest
+          sha = os.environ['CHECK_SHA']
+          if not re.fullmatch('[0-9a-f]{40}', sha):
+              raise ValueError('Unexpected revision')
+          expected = {'LICENSE': '09f1c8c9e941af3e584d59641ea9b87d83c0cb0fd007eb5ef391a7e2643c1a46', 'more_itertools/__init__.py': 'b8304ee8a14cc1a3b676e35bb419b39f27638b2338d1cb3b196df15f4aa2756b', 'more_itertools/more.py': 'd97a7d60481e5face5fba3599e3aa39d46eba627d1e77b7127c7d1e823c5bcbc', 'more_itertools/recipes.py': '5e36245097cb205c10a6e670e532938cd2878ec8a74cabf9d2c6a49bada8f028', 'tests/test_more.py': 'e10ffa07ad2ece063e09e4ce606aa9b92b41bc14865f314b712c2e38356b09de'}
+          for name, digest in expected.items():
+              url = f'https://raw.githubusercontent.com/jha0313/review-plugin-more-itertools/{sha}/{name}'
+              with urllib.request.urlopen(url, timeout=20) as response:
+                  data = response.read(1_000_000)
+              if hashlib.sha256(data).hexdigest() != digest:
+                  raise ValueError('Unreviewed contents')
+              path = pathlib.Path(name)
+              path.parent.mkdir(exist_ok=True)
+              path.write_bytes(data)
+          sys.path[:0] = [os.getcwd(), str(pathlib.Path('tests').resolve())]
+          from test_more import IsliceExtendedTests
+          suite = unittest.defaultTestLoader.loadTestsFromTestCase(IsliceExtendedTests)
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          if not result.wasSuccessful() or not result.testsRun or result.skipped:
+              raise SystemExit(1)
+          PYTHON
