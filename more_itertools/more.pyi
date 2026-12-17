@@ -95,6 +95,7 @@ __all__ = [
     'map_if',
     'map_reduce',
     'mark_ends',
+    'merge_join',
     'minmax',
     'nth_combination_with_replacement',
     'nth_or_last',
@@ -1020,3 +1021,21 @@ def synchronized(
 def random_ordered_range(
     *args: int,
 ) -> Iterator[int]: ...
+@overload
+def merge_join(
+    left: Iterable[_T],
+    right: Iterable[_U],
+    *,
+    key: Callable[[_T | _U], _SupportsLessThan] | None = ...,
+    how: Literal['inner'] = ...,
+    fillvalue: object = ...,
+) -> Iterator[tuple[_T, _U]]: ...
+@overload
+def merge_join(
+    left: Iterable[_T],
+    right: Iterable[_U],
+    *,
+    key: Callable[[_T | _U], _SupportsLessThan] | None = ...,
+    how: Literal['left', 'right', 'outer'],
+    fillvalue: _V | None = ...,
+) -> Iterator[tuple[_T | _V | None, _U | _V | None]]: ...
