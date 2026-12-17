@@ -7,7 +7,7 @@ from collections import Counter, defaultdict, deque
 from collections.abc import Sequence
 from contextlib import suppress
 from functools import cached_property, partial, wraps
-from heapq import heapify, heapreplace
+from heapq import heapify, heappop, heappush, heapreplace
 from itertools import (
     chain,
     combinations,
@@ -67,6 +67,7 @@ __all__ = [
     'always_reversible',
     'argmax',
     'argmin',
+    'assign_intervals',
     'bucket',
     'callback_iter',
     'chunked',
@@ -5683,3 +5684,63 @@ def random_ordered_range(*args):
     n = len(range_object)
     for index in _random_ordered_indices(n):
         yield range_object[index]
+
+
+def assign_intervals(iterable, *, key=None):
+    """Yield each item paired with a nonnegative slot number.
+
+    Items represent half-open intervals, in nondecreasing order of their
+    start times. Each interval must end strictly after it starts. If *key*
+    is supplied, call it once on each item to obtain a (start, end) pair.
+    Otherwise each item must itself be a (start, end) pair. All endpoints
+    must share a total order.
+
+    For example, assign overlapping bookings to meeting rooms. A booking
+    that ends at 10 frees its room for a booking that starts at 10:
+
+        >>> slots = [(8, 10), (9, 12), (10, 11), (11, 13), (12, 14)]
+        >>> list(assign_intervals(slots))
+        [((8, 10), 0), ((9, 12), 1), ((10, 11), 0), ((11, 13), 0), ((12, 14), 1)]
+
+    You can also assign overlapping items to rows on a timeline:
+
+        >>> jobs = [('a', 1, 5), ('b', 1, 3), ('c', 3, 4)]
+        >>> for job, row in assign_intervals(jobs, key=lambda x: x[1:]):
+        ...     print(job[0], row)
+        a 0
+        b 1
+        c 1
+
+    Each item gets the smallest free slot. Equal starts are processed
+    in input order. A new slot is created only when every existing slot
+    overlaps the incoming interval, so the number of slots is minimal.
+
+    This consumes only one item at a time. With *k* simultaneous intervals
+    the space usage is O(*k*) and the amortized work per item is
+    O(log(*k* + 1)). Invalid intervals and out-of-order starts raise
+    ValueError when encountered, possibly after earlier results.
+    """
+    active = []
+    free = []
+    allocated = 0
+    previous = _marker
+    for item in iterable:
+        start, end = item if key is None else key(item)
+        if not start < end:
+            raise ValueError('each interval must have positive length')
+        if previous is not _marker and start < previous:
+            raise ValueError('intervals must be sorted by start')
+        previous = start
+
+        # Release *all* finished intervals before choosing the lowest
+        # available number, even if that slot finished most recently.
+        while active and not start < active[0][0]:
+            _, slot = heappop(active)
+            heappush(free, slot)
+        if free:
+            slot = heappop(free)
+        else:
+            slot = allocated
+            allocated += 1
+        heappush(active, (end, slot))
+        yield item, slot

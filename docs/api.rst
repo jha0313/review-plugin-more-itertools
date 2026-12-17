@@ -95,6 +95,7 @@ These tools yield items from an iterable, plus additional data.
 .. autofunction:: repeat_last
 .. autofunction:: adjacent
 .. autofunction:: groupby_transform
+.. autofunction:: assign_intervals
 
 ----
 
