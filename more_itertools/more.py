@@ -29,6 +29,7 @@ from math import comb, e, exp, floor, fsum, log, log1p, perm, tau
 from math import ceil, prod
 from queue import Empty, Queue
 from random import random, randrange, shuffle, uniform
+from operator import index as _index
 from operator import (
     attrgetter,
     getitem,
@@ -176,6 +177,7 @@ __all__ = [
     'value_chain',
     'windowed',
     'windowed_complete',
+    'windowed_minmax',
     'with_iter',
     'zip_broadcast',
     'zip_offset',
@@ -5683,3 +5685,60 @@ def random_ordered_range(*args):
     n = len(range_object)
     for index in _random_ordered_indices(n):
         yield range_object[index]
+
+
+def windowed_minmax(iterable, n, *, key=None):
+    """Yield the smallest and largest item in each full window of size *n*.
+
+    For example, to monitor the rolling range of a stream of measurements:
+
+        >>> list(windowed_minmax([17, 22, 18, 12, 19], 3))
+        [(17, 22), (12, 22), (12, 19)]
+
+    If *key* is supplied, apply it once per input item to determine the
+    comparison value. Both extrema retain the first item in case of ties:
+
+        >>> readings = [('A', 7), ('B', 4), ('C', 7), ('D', 9)]
+        >>> for pair in windowed_minmax(readings, 3, key=lambda r: r[1]):
+        ...     print(pair)
+        (('B', 4), ('A', 7))
+        (('B', 4), ('D', 9))
+
+    Like :func:`sliding_window`, this yields nothing if fewer than *n*
+    items are available. The window size must be a positive integer.
+    Comparison values must be totally ordered.
+
+    The extreme keys agree with applying :func:`minmax` to each window,
+    even when the tied items differ. Two candidate queues avoid rescanning
+    the previous window. Each item enters and leaves each queue at most
+    once, so processing takes linear time with O(*n*) extra space.
+    Infinite input streams are supported.
+    """
+    n = _index(n)
+    if n < 1:
+        raise ValueError('window size must be positive')
+
+    def pairs():
+        lows = deque()
+        highs = deque()
+        for pos, item in enumerate(iterable):
+            value = item if key is None else key(item)
+            expired = pos - n
+            if lows and lows[0][0] <= expired:
+                lows.popleft()
+            if highs and highs[0][0] <= expired:
+                highs.popleft()
+
+            # An earlier candidate loses to a strictly better value
+            # that also remains in the window for longer.
+            while lows and value < lows[-1][1]:
+                lows.pop()
+            while highs and highs[-1][1] < value:
+                highs.pop()
+            entry = pos, value, item
+            lows.append(entry)
+            highs.append(entry)
+            if pos + 1 >= n:
+                yield lows[0][2], highs[0][2]
+
+    return pairs()

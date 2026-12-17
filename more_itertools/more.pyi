@@ -149,6 +149,7 @@ __all__ = [
     'value_chain',
     'windowed',
     'windowed_complete',
+    'windowed_minmax',
     'with_iter',
     'zip_broadcast',
     'zip_offset',
@@ -1020,3 +1021,9 @@ def synchronized(
 def random_ordered_range(
     *args: int,
 ) -> Iterator[int]: ...
+def windowed_minmax(
+    iterable: Iterable[_T],
+    n: int,
+    *,
+    key: Callable[[_T], _SupportsLessThan] | None = ...,
+) -> Iterator[tuple[_T, _T]]: ...
