@@ -63,6 +63,8 @@ jobs:
             --disallowedTools Bash,Read,Edit,Write,Glob,Grep,WebFetch,WebSearch,Agent,Task,Skill,NotebookEdit
             --append-system-prompt-file '${{ runner.temp }}/pr-input.json'
             --max-turns 2
+      - if: failure() && runner.debug != '1'
+        run: python3 -I .github/diagnose_claude.py
       - id: finish
         if: steps.claude.outputs.conclusion == 'success'
         run: python3 -I .github/comparison.py finish A
