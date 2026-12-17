@@ -1,0 +1,47 @@
+{
+  "github": {
+    "exclude_from_model": [
+      ".github/**",
+      "**/.env*",
+      "**/*.pem",
+      "**/*.key",
+      "**/credentials*",
+      "**/secrets/**"
+    ],
+    "inline_owner": "team",
+    "language": "ko",
+    "preview_branch": ""
+  },
+  "logic_globs": [
+    "**/*.py",
+    "**/*.js",
+    "**/*.jsx",
+    "**/*.ts",
+    "**/*.tsx",
+    "**/*.go",
+    "**/*.rs",
+    "**/*.sql"
+  ],
+  "rules": [
+    {
+      "force": "high",
+      "globs": [
+        ".github/**",
+        "**/migrations/**"
+      ],
+      "id": "automations-and-schema"
+    }
+  ],
+  "test_globs": [
+    "**/tests/**",
+    "**/__tests__/**",
+    "**/*.test.*",
+    "**/*.spec.*",
+    "**/test_*.py",
+    "**/*_test.go"
+  ],
+  "thresholds": {
+    "high_min": 50,
+    "low_max": 19
+  }
+}

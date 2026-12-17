@@ -1,0 +1,38 @@
+{
+  "1": {
+    "title": "정렬된 두 입력을 키별로 병합하고 중복을 보존해요",
+    "body": "## 변경 내용\n\n정렬된 주문과 배송 기록처럼 키가 같은 항목끼리 묶을 때 전체 입력을 메모리에 올리지 않도록 merge_join을 추가해요. 같은 키가 여러 번 나오면 모든 조합을 보존하고, 서로 대응하는 항목이 없는 경우에는 선택한 결합 방식에 따라 빈자리를 채워요.\n\n## 로컬 확인\n\nPython unittest 956개 중 951개 통과, 5개 건너뜀. 변경한 Python 파일은 Ruff 검사와 형식 확인을 통과했어요.\n\n이 공개 포크에서 코드 리뷰를 비교하기 위해 AI로 작성한 독립 실험이에요. 원본 프로젝트에 기여하거나 병합할 계획은 없어요.",
+    "lines": 216,
+    "blobs": {
+      "README.rst": "c7c1101c8de83dd6190ab81e1d736f29140cd13a",
+      "docs/api.rst": "65bf2eaf66dee30309a483ec717535760aaf09d0",
+      "more_itertools/more.py": "82a3d3da663d432d2e02796b6edf10eb761cc508",
+      "more_itertools/more.pyi": "e8a8f0118c022a85f7f07b6b0712d788d413835c",
+      "tests/test_merge_join.py": "7d35f05e4151f16754100ef112bbb60aa44ae75f"
+    }
+  },
+  "2": {
+    "title": "슬라이딩 구간의 최솟값과 최댓값을 한 번에 구해요",
+    "body": "## 변경 내용\n\n연속된 측정값에서 매번 전체 구간을 다시 읽지 않고 최솟값과 최댓값을 구할 수 있게 windowed_minmax를 추가해요. 키가 같으면 먼저 들어온 항목을 유지하고, 지정한 길이에 못 미치는 구간은 건너뛰어요.\n\n## 로컬 확인\n\nPython unittest 958개 중 953개 통과, 5개 건너뜀. 변경한 Python 파일은 Ruff 검사와 형식 확인을 통과했어요.\n\n이 공개 포크에서 코드 리뷰를 비교하기 위해 AI로 작성한 독립 실험이에요. 원본 프로젝트에 기여하거나 병합할 계획은 없어요.",
+    "lines": 205,
+    "blobs": {
+      "README.rst": "f7265a46689910eed2a2820d6451e2f22b99ebd1",
+      "docs/api.rst": "c2dcb74ede6d2d2c8e7217483847b879656712e0",
+      "more_itertools/more.py": "1e459429eb33d7a47103d67264d2c10bd0ab672f",
+      "more_itertools/more.pyi": "26189a861f1eddd2f965e55ca15808d340c83b87",
+      "tests/test_windowed_minmax.py": "95c539893d533f7dc7637b3f06ae11c179f7f58f"
+    }
+  },
+  "3": {
+    "title": "시간이 겹치는 구간에 최소 개수의 자원을 배정해요",
+    "body": "## 변경 내용\n\n시작 순서대로 들어오는 예약에 겹치지 않는 자리를 배정하는 assign_intervals를 추가해요. 끝나는 시각과 다음 시작 시각이 같으면 자리를 재사용하고, 여러 자리가 비어 있으면 가장 작은 번호부터 써요.\n\n## 로컬 확인\n\nPython unittest 958개 중 953개 통과, 5개 건너뜀. 변경한 Python 파일은 Ruff 검사와 형식 확인을 통과했어요.\n\n이 공개 포크에서 코드 리뷰를 비교하기 위해 AI로 작성한 독립 실험이에요. 원본 프로젝트에 기여하거나 병합할 계획은 없어요.",
+    "lines": 208,
+    "blobs": {
+      "README.rst": "6e8bc1179cae17d82fd22bbabf59fcef8782e457",
+      "docs/api.rst": "03889b607ca6eacd85364e2df478715af6697398",
+      "more_itertools/more.py": "57e6b88bec58d99272d0c5d89391605d20d39835",
+      "more_itertools/more.pyi": "9c9b918d3b80d992c5ac80b833cfa4f494dc6a8f",
+      "tests/test_assign_intervals.py": "ec54edf15525333496d43643ebdece67c327f473"
+    }
+  }
+}
