@@ -15,9 +15,9 @@ BASE = "review-ab/base"
 REF = "review-ab/delivery-88a162bc27d14902"
 SHA = "d9d92d23a5e014ab32ce5fda5873c6f2750e23f91608fa70d0d66b1fbfa28266"
 HEADS = {
-    8: ("review-ab/b-1", "7d52e4d6eb089b678d726c9ddb98cca0b0551273"),
-    10: ("review-ab/b-2", "31eef3983a3add3e6dbdcb812848ee6c530832d4"),
-    13: ("review-ab/b-3", "cc49787f8c364496300e963870d805e1414aa0c6"),
+    8: ("review-ab/b-1", "f724910e319de505edbcd27983a80afac33e3737"),
+    10: ("review-ab/b-2", "4457f76de15488a6d0aa84ffaff2ab55ddc0badf"),
+    13: ("review-ab/b-3", "caccd8d0bf9d2beb5077de0a9555ca3ef0ac9fb7"),
 }
 LIMIT = 512 * 1024
 OPENSSL = "openssl"
