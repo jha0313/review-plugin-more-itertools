@@ -147,27 +147,42 @@ def validate(text):
     return text
 
 
+class FinishAError(Exception):
+    """Carry only a fixed finish-stage code to the CLI."""
+
+
 def finish():
-    messages = json.loads(read("claude-execution-output.json", 8_000_000))
-    require(isinstance(messages, list) and all(isinstance(m, dict) for m in messages))
-    (final,) = [m for m in messages if m.get("type") == "result"]
-    require(
-        final is messages[-1]
-        and final["subtype"] == "success"
-        and final["is_error"] is False
-    )
-    require(not final.get("permission_denials"))
-    require(
-        not any(
-            block.get("type") == "tool_use"
-            for msg in messages
-            if msg.get("type") == "assistant"
-            for block in msg["message"]["content"]
+    try:
+        stage = "FINISH_A_OUTPUT_FILE"
+        raw = read("claude-execution-output.json", 8_000_000)
+        stage = "FINISH_A_RESULT_JSON"
+        messages = json.loads(raw)
+        stage = "FINISH_A_RESULT_SHAPE"
+        require(isinstance(messages, list) and all(isinstance(m, dict) for m in messages))
+        (final,) = [m for m in messages if m.get("type") == "result"]
+        require(
+            final is messages[-1]
+            and final["subtype"] == "success"
+            and final["is_error"] is False
         )
-    )
-    data = validate(final["result"]).encode()
-    save("baseline.txt", data)
-    output("review_sha256", digest(data))
+        stage = "FINISH_A_PERMISSION"
+        require(not final.get("permission_denials"))
+        stage = "FINISH_A_TOOL_TRACE"
+        require(
+            not any(
+                block.get("type") == "tool_use"
+                for msg in messages
+                if msg.get("type") == "assistant"
+                for block in msg["message"]["content"]
+            )
+        )
+        stage = "FINISH_A_SAFE_TEXT"
+        data = validate(final["result"]).encode()
+        stage = "FINISH_A_WRITE"
+        save("baseline.txt", data)
+        output("review_sha256", digest(data))
+    except Exception:
+        raise FinishAError(stage) from None
 
 
 def publish(arm):
@@ -207,5 +222,7 @@ if __name__ == "__main__":
             publish(arm)
         else:
             raise ValueError
+    except FinishAError as error:
+        sys.exit(str(error))
     except Exception:
         sys.exit("Review comparison was not authorized, complete or current.")
