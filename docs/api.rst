@@ -63,6 +63,7 @@ These tools yield windows of items from an iterable.
 **New itertools**
 
 .. autofunction:: windowed
+.. autofunction:: windowed_minmax
 .. autofunction:: substrings
 .. autofunction:: substrings_indexes
 .. autofunction:: stagger
