@@ -40,6 +40,7 @@ __all__ = [
     'always_reversible',
     'argmax',
     'argmin',
+    'assign_intervals',
     'bucket',
     'callback_iter',
     'chunked',
@@ -1020,3 +1021,15 @@ def synchronized(
 def random_ordered_range(
     *args: int,
 ) -> Iterator[int]: ...
+@overload
+def assign_intervals(
+    iterable: Iterable[tuple[_T, _T]],
+    *,
+    key: None = ...,
+) -> Iterator[tuple[tuple[_T, _T], int]]: ...
+@overload
+def assign_intervals(
+    iterable: Iterable[_U],
+    *,
+    key: Callable[[_U], tuple[_T, _T]],
+) -> Iterator[tuple[_U, int]]: ...
