@@ -122,6 +122,7 @@ __all__ = [
     'map_if',
     'map_reduce',
     'mark_ends',
+    'merge_join',
     'minmax',
     'nth_combination_with_replacement',
     'nth_or_last',
@@ -5683,3 +5684,83 @@ def random_ordered_range(*args):
     n = len(range_object)
     for index in _random_ordered_indices(n):
         yield range_object[index]
+
+
+def merge_join(left, right, *, key=None, how='inner', fillvalue=None):
+    """Join two sorted streams and yield pairs of their original items.
+
+    Use *key* on both inputs to extract their common sort key. If omitted,
+    the items themselves are the keys. Keys must define a total order but
+    need not be hashable. Both inputs must be in nondecreasing key order.
+
+    For example, match deliveries to the corresponding invoices without
+    loading both files into memory:
+
+        >>> invoices = [(1, 'paper'), (3, 'pens')]
+        >>> boxes = [(1, 'A'), (1, 'B'), (2, 'C')]
+        >>> list(merge_join(invoices, boxes, key=lambda row: row[0]))
+        [((1, 'paper'), (1, 'A')), ((1, 'paper'), (1, 'B'))]
+
+    The default *how* is 'inner', which yields only matches. Use 'left'
+    or 'right' to retain unmatched items from that side, or 'outer' to
+    keep both. Each missing partner is replaced by *fillvalue*:
+
+        >>> list(merge_join([1, 3], [2, 3], how='outer', fillvalue='-'))
+        [(1, '-'), ('-', 2), (3, 3)]
+
+    Ties yield the Cartesian product, preserving left order and then
+    right order within each key. All right items with one matching key
+    are buffered, so a matching right group must be finite. An input
+    may be read one item ahead to find the end of a group. Sorting
+    errors raise ValueError when encountered, including after earlier
+    results. An unused tail of an input is not checked.
+    """
+    if how not in ('inner', 'left', 'right', 'outer'):
+        raise ValueError('how must be inner, left, right, or outer')
+
+    def groups(stream):
+        previous = _marker
+        for value, group in groupby(stream, key):
+            if previous is not _marker and value < previous:
+                raise ValueError('input is not sorted')
+            previous = value
+            yield value, group
+
+    def joined():
+        left_groups = groups(left)
+        right_groups = groups(right)
+        keep_left = how in ('left', 'outer')
+        keep_right = how in ('right', 'outer')
+        a = next(left_groups, None)
+        b = next(right_groups, None)
+        while a is not None and b is not None:
+            if a[0] < b[0]:
+                if keep_left:
+                    for item in a[1]:
+                        yield item, fillvalue
+                a = next(left_groups, None)
+            elif b[0] < a[0]:
+                if keep_right:
+                    for item in b[1]:
+                        yield fillvalue, item
+                b = next(right_groups, None)
+            else:
+                matches = tuple(b[1])
+                for item in a[1]:
+                    for match in matches:
+                        yield item, match
+                a = next(left_groups, None)
+                b = next(right_groups, None)
+
+        if keep_left:
+            while a is not None:
+                for item in a[1]:
+                    yield item, fillvalue
+                a = next(left_groups, None)
+        if keep_right:
+            while b is not None:
+                for item in b[1]:
+                    yield fillvalue, item
+                b = next(right_groups, None)
+
+    return joined()
